@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IMCATS - Integrated Marketing Campaign Request, Approval & Tracking System</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;0,9..40,900;1,9..40,400&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- LOGIN PAGE -->
+    <div id="loginPage" class="login-page">
+        <div class="login-bg-shapes">
+            <div class="shape shape-1"></div>
+            <div class="shape shape-2"></div>
+            <div class="shape shape-3"></div>
+            <div class="shape shape-4"></div>
+        </div>
+        <div class="login-container">
+            <div class="login-left">
+                    <div class="login-brand">
+                    <img src="pictures/logo (2).png" alt="Liberty" class="brand-logo-lg">
+                    <h1>IMCATS</h1>
+                    <p>Integrated Marketing Campaign Request, Approval & Tracking System</p>
+                </div>
+                <div class="login-features">
+                    <div class="feature-item"><i class="fas fa-paper-plane"></i><span>Submit campaign requests efficiently</span></div>
+                    <div class="feature-item"><i class="fas fa-check-circle"></i><span>Streamlined approval workflows</span></div>
+                    <div class="feature-item"><i class="fas fa-tasks"></i><span>Track campaign progress in real time</span></div>
+                    <div class="feature-item"><i class="fas fa-chart-line"></i><span>Generate insightful reports & analytics</span></div>
+                </div>
+                <div class="login-footer-text">
+                    <p>Faculty of Information Science, UiTM Cawangan Selangor</p>
+                </div>
+            </div>
+                        <div class="login-right">
+                <div class="login-form-box">
+                    <h2>Welcome Back</h2>
+                    <p class="login-subtitle">Sign in to your account</p>
+                    <div id="loginError" style="display:none;background:var(--danger-ghost);color:var(--danger);padding:10px 14px;border-radius:var(--radius-sm);font-size:13px;margin-bottom:16px;border:1px solid rgba(239,68,68,0.2);"></div>
+                    <form id="loginForm" onsubmit="return false;">
+                        <div class="form-group">
+                            <label for="loginEmail">Email Address</label>
+                            <div class="input-icon-wrap">
+                                <i class="fas fa-envelope"></i>
+                                <input type="email" id="loginEmail" placeholder="Enter your email">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="loginPassword">Password</label>
+                            <div class="input-icon-wrap">
+                                <i class="fas fa-lock"></i>
+                                <input type="password" id="loginPassword" placeholder="Enter your password">
+                                <button type="button" class="pw-toggle" onclick="togglePassword()"><i class="fas fa-eye" id="pwIcon"></i></button>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block" id="loginBtn" onclick="handleLogin()">
+                            <span id="loginBtnText">Sign In</span>
+                            <i class="fas fa-spinner fa-spin" id="loginSpinner" style="display:none;"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- APP SHELL -->
+    <div id="appShell" class="app-shell" style="display:none;">
+        <aside id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                    <div class="sidebar-brand">
+                    <img src="pictures/logo (2).png" alt="Liberty" class="brand-logo-sm">
+                    <span class="brand-label">IMCATS</span>
+                </div>
+                <button class="sidebar-close-btn" onclick="toggleSidebar()"><i class="fas fa-times"></i></button>
+            </div>
+            <nav class="sidebar-nav" id="sidebarNav"></nav>
+            <div class="sidebar-footer" id="sidebarFooter"></div>
+        </aside>
+        <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+        <div class="main-area">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button class="hamburger-btn" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+                    <div class="breadcrumb" id="breadcrumb"></div>
+                </div>
+                <div class="topbar-right">
+                    <div class="topbar-search-wrap">
+                        <i class="fas fa-search"></i>
+                        <input type="text" placeholder="Search campaigns..." id="globalSearch" onkeyup="handleGlobalSearch(event)">
+                    </div>
+                    <button class="topbar-icon-btn" id="notifBtn" onclick="toggleNotifPanel()">
+                        <i class="fas fa-bell"></i>
+                        <span class="badge-dot" id="notifBadge" style="display:none;"></span>
+                    </button>
+                    <div class="topbar-user" onclick="toggleUserMenu()">
+                        <div class="avatar avatar-sm" id="topbarAvatar">AU</div>
+                        <span class="topbar-name" id="topbarName">Admin</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="user-dropdown" id="userDropdown" style="display:none;">
+                        <a href="#" onclick="navigateTo('profile');return false;"><i class="fas fa-user"></i> My Profile</a>
+                        <a href="#" onclick="navigateTo('settings');return false;"><i class="fas fa-cog"></i> Settings</a>
+                        <div class="dropdown-divider"></div>
+                        <a href="#" onclick="handleLogout();return false;" class="text-danger"><i class="fas fa-sign-out-alt"></i> Sign Out</a>
+                    </div>
+                </div>
+            </header>
+            <div class="notif-panel" id="notifPanel" style="display:none;">
+                <div class="notif-panel-head">
+                    <h3>Notifications</h3>
+                    <button onclick="markAllRead()">Mark all read</button>
+                </div>
+                <div class="notif-panel-body" id="notifPanelBody"></div>
+            </div>
+            <main class="content" id="content"></main>
+
+                        <main class="content" id="content"></main>
+
+            <!-- FOOTER -->
+            <footer class="app-footer">
+                <div class="footer-inner">
+                    <img src="pictures/logo (2).png" alt="Liberty" class="footer-logo">
+                    <div class="footer-text">
+                        <span class="footer-brand">IMCATS</span>
+                        <span class="footer-sep">&middot;</span>
+                        <span>Integrated Marketing Campaign Request, Approval & Tracking System</span>
+                    </div>
+                    <div class="footer-copy">&copy; 2026 Liberty. All rights reserved.</div>
+                </div>
+            </footer>
+        </div>
+    </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modalOverlay" style="display:none;" onclick="closeModalOnOverlay(event)">
+        <div class="modal-box" id="modalBox" onclick="event.stopPropagation()"></div>
+    </div>
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
